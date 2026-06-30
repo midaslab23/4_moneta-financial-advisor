@@ -1,0 +1,9 @@
+[theme]
+primaryColor = "#A37A2B"            # Oro Antiguo — acentos, botones, sliders
+backgroundColor = "#FAF8F1"         # Marfil — fondo principal
+secondaryBackgroundColor = "#F2EAD3" # Pergamino — sidebar, cards
+textColor = "#1A1F2E"               # Tinta — texto principal
+font = "sans serif"                 # Inter se carga via CSS custom
+
+[server]
+headless = true
