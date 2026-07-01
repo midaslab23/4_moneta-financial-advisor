@@ -11,7 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from src.M1_cuestionario.datos import SECCION_A, SECCION_B, AfirmacionB
 from src.M1_cuestionario.logica import calcular_perfil
 from src.M1_cuestionario.recomendaciones import obtener_allocation, DESCRIPCIONES
-from src.M1_cuestionario.persistencia import guardar_perfil
+#from src.M1_cuestionario.persistencia import guardar_perfil
 
 
 # ── Constantes UI ──
@@ -31,7 +31,7 @@ _COLORES_PERFIL: dict[str, str] = {
     "Agresivo":    "#7A2233",   # Granate
 }
 
-_GRECA = "◻ " * 30
+_GRECA = "▰▰▰▰▰▰▰▰▰▰▰▰" * 12
 
 
 # ── Helpers ──
@@ -49,9 +49,9 @@ def _greca():
 
 
 def _mostrar_resultados(puntos_a: list[int], puntos_b: list[int]):
-    """Calcula y muestra los resultados del perfilamiento."""
-    resultado = calcular_perfil(puntos_a, puntos_b)
-    allocation = obtener_allocation(resultado.perfil_final)
+    """Muestra los resultados del perfilamiento desde session_state."""
+    resultado = st.session_state["resultado"]
+    allocation = st.session_state["allocation"]
     color = _COLORES_PERFIL[resultado.perfil_final]
 
     # Guardar en session_state para persistencia
@@ -153,16 +153,7 @@ def _mostrar_resultados(puntos_a: list[int], puntos_b: list[int]):
 
     _greca()
 
-    # ── Guardar perfil ──
-    st.markdown("### *Guardar resultado*")
-    nombre = st.text_input(
-        "Tu nombre (para el historial):",
-        placeholder="Diego Eduardo",
-    )
-    if st.button("Guardar perfil", disabled=not nombre):
-        guardar_perfil(nombre, resultado, allocation)
-        st.success(f"Perfil guardado para {nombre}.")
-
+    
     st.markdown(
         "<div style='text-align:center; margin-top:40px; font-family:\"Cormorant Garamond\"; "
         "font-style:italic; font-size:18px; color:#4A4F5E;'>"
@@ -183,6 +174,7 @@ st.set_page_config(
 _cargar_css()
 
 # ── Sidebar ──
+
 with st.sidebar:
     st.markdown("## Δ *Diego Eduardo*")
     st.caption("CONSULTORÍA · DATOS · ESTRATEGIA")
@@ -263,4 +255,15 @@ with st.form("cuestionario", border=False):
 
 # ── Resultados (fuera del form) ──
 if enviado:
-    _mostrar_resultados(respuestas_a, respuestas_b)
+    puntos_a = respuestas_a
+    puntos_b = respuestas_b
+    resultado = calcular_perfil(puntos_a, puntos_b)
+    allocation = obtener_allocation(resultado.perfil_final)
+    st.session_state["resultado"] = resultado
+    st.session_state["allocation"] = allocation
+
+if "resultado" in st.session_state:
+    _mostrar_resultados(
+        [],  # ya no necesitamos los puntos
+        [],
+    )
