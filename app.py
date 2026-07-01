@@ -55,7 +55,7 @@ def main():
             "y tolerancia psicológica al riesgo, siguiendo lineamientos CNBV."
         )
         if st.button("Ir al cuestionario →", key="btn_cuestionario"):
-            st.switch_page("pages/1_Cuestionario.py")
+            st.switch_page("pages/1_cuestionario.py")
 
     with col2:
         st.markdown("### 💰 Simulador de FIBRAs")
