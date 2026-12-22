@@ -59,7 +59,7 @@ button[data-variant="pills"][aria-checked="true"] p { font-weight: 600; }
 /* Reparto del dinero */
 .d-barra { display: flex; gap: 4px; height: 30px; margin: 20px 0 18px; }
 .d-barra i { border-radius: 8px; min-width: 6px; }
-.d-reparto { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 18px 26px; }
+.d-reparto { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 18px 16px; }
 .d-reparto b { display: block; font-size: 40px; line-height: 1.15; letter-spacing: -.03em; }
 .d-reparto span { display: block; font-weight: 600; } .d-reparto small { color: var(--texto-2); font-weight: 300; font-size: 14px; }
 .d-codigo { color: var(--tono-claro); font-size: 14px; font-weight: 600; }
