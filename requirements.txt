@@ -1,4 +1,6 @@
-streamlit>=1.35.0
-pandas>=2.0.0
-yfinance>=0.2.40
-pytest>=8.0.0
+# Versiones fijas: probadas con Python 3.11 a 3.14
+streamlit==1.69.0
+pandas==3.1.2
+numpy==2.4.6
+yfinance==1.9.0
+pytest==9.2.0
