@@ -12,7 +12,7 @@
 
 ## Fuentes
 
-- **FIBRAs:** precio y dividendos de [Yahoo Finance](https://finance.yahoo.com). Si no responde, usa valores de referencia del segundo trimestre de 2026.
+- **FIBRAs:** precio y dividendos de [Yahoo Finance](https://finance.yahoo.com). El dividendo anual es la suma de los pagos de los últimos 12 meses, y el rendimiento es esa suma entre el precio. Si Yahoo no responde, usa valores de referencia del segundo trimestre de 2026.
 - **Renta fija:** tasas capturadas a mano en el segundo trimestre de 2026, con base en la subasta de Banxico de mayo de 2026 y los sitios de cada institución.
 - **ISR:** retención de 0.90% anual sobre el capital, para 2026.
 
@@ -30,8 +30,9 @@
 ├── app.py            # portada y navegación
 ├── pages/            # cuestionario, FIBRAs y renta fija
 ├── src/              # cálculos, sin código de interfaz
-├── tests/            # 23 pruebas de los cálculos
-├── assets/           # estilos
+├── ui/               # diseño y gráficas
+├── tests/            # 30 pruebas de los cálculos
+├── assets/           # estilos, animación e iconos
 └── requirements.txt  # versiones fijas
 ```
 
