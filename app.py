@@ -27,7 +27,7 @@ def main():
             st.caption("CONSULTORÍA · ECONOMÍA · ESTRATEGIA")
             st.markdown("---")
             st.markdown(
-            "[App Bursátil →](https://1proyectoappbursatildeeh-amzjwuzutmzsor9eakhgge.streamlit.app/)",)
+            "[Abrir Delfos →](https://1delfos-stock-analysis-a5haofq5kqftnclvrsuqww.streamlit.app/)",)
             st.markdown("---")
             st.markdown("""
             <a href="https://www.linkedin.com/in/diegoeduardoenriquezhernandez/" target="_blank">
