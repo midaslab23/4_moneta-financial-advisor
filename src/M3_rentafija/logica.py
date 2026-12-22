@@ -63,58 +63,52 @@ def _simular_cetes(
     horizonte_anios: int,
     reinvertir: bool,
 ) -> list[SnapshotAnual]:
-    """Simula inversión en CETES con reinversión automática."""
-    total_dias = horizonte_anios * 365
-    ciclos_por_anio = 365 / plazo_dias
-    meses_por_ciclo = plazo_dias / 30.0
+    """Simula inversión en CETES con reinversión automática.
 
-    saldo = capital
+    Cada año cierra a los 365 días, con 12 aportaciones, igual que en las cuentas
+    de ahorro, para que se puedan comparar. Lo aportado espera al siguiente
+    vencimiento para invertirse, y al cierre se cuenta el rendimiento ya devengado.
+    """
+    tasa_neta_diaria = (tasa_bruta - ISR_RETENCION_ANUAL) / 365
+
+    saldo = capital          # invertido en el ciclo actual
+    en_espera = 0.0          # aportaciones que entran al siguiente vencimiento
     capital_invertido = capital
-    rendimiento_acumulado = 0.0
+    cobrado = 0.0            # rendimiento de ciclos ya vencidos
+    dias_ciclo = 0
     snapshots: list[SnapshotAnual] = []
-    dias_transcurridos = 0
+    acumulado_previo = 0.0
     valor_inicio_anio = capital
 
-    while dias_transcurridos < total_dias:
-        # ── Un ciclo de CETES ──
-        rend_bruto = saldo * tasa_bruta * (plazo_dias / 365)
-        isr = saldo * ISR_RETENCION_ANUAL * (plazo_dias / 365)
-        rend_neto = rend_bruto - isr
+    for anio in range(1, horizonte_anios + 1):
+        for dia in range(365):
+            dias_ciclo += 1
+            if dia > 0 and dia % 30 == 0:
+                en_espera += aportacion_mensual
+                capital_invertido += aportacion_mensual
 
-        rendimiento_acumulado += rend_neto
+            # ── Vencimiento ──
+            if dias_ciclo == plazo_dias:
+                rend_neto = saldo * tasa_neta_diaria * plazo_dias
+                cobrado += rend_neto
+                saldo += en_espera + (rend_neto if reinvertir else 0)
+                en_espera = 0.0
+                dias_ciclo = 0
 
-        if reinvertir:
-            saldo += rend_neto
-
-        # Aportes durante este ciclo
-        aportes_ciclo = aportacion_mensual * meses_por_ciclo
-        saldo += aportes_ciclo
-        capital_invertido += aportes_ciclo
-
-        dias_transcurridos += plazo_dias
-
-        # ¿Cierre de año?
-        anio_actual = dias_transcurridos / 365
-        if len(snapshots) < int(anio_actual) and int(anio_actual) <= horizonte_anios:
-            rend_este_anio = saldo - valor_inicio_anio - (
-                aportacion_mensual * 12 if len(snapshots) > 0 else
-                aportacion_mensual * 12 - capital
-            )
-            # Simplificación: rendimiento del año = valor actual - capital invertido acumulado - rendimiento previo
-            rend_este_anio_simple = rendimiento_acumulado - sum(
-                s.rendimiento_anio for s in snapshots
-            )
-            tasa_ef = rend_este_anio_simple / valor_inicio_anio if valor_inicio_anio > 0 else 0
-
-            snapshots.append(SnapshotAnual(
-                anio=len(snapshots) + 1,
-                capital_invertido=capital_invertido,
-                valor_total=saldo,
-                rendimiento_acumulado=rendimiento_acumulado,
-                rendimiento_anio=rend_este_anio_simple,
-                tasa_efectiva=tasa_ef,
-            ))
-            valor_inicio_anio = saldo
+        devengado = saldo * tasa_neta_diaria * dias_ciclo
+        acumulado = cobrado + devengado
+        rend_anio = acumulado - acumulado_previo
+        valor = saldo + en_espera + devengado
+        snapshots.append(SnapshotAnual(
+            anio=anio,
+            capital_invertido=capital_invertido,
+            valor_total=valor,
+            rendimiento_acumulado=acumulado,
+            rendimiento_anio=rend_anio,
+            tasa_efectiva=rend_anio / valor_inicio_anio if valor_inicio_anio > 0 else 0,
+        ))
+        acumulado_previo = acumulado
+        valor_inicio_anio = valor
 
     return snapshots
 

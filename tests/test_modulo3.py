@@ -72,3 +72,20 @@ def test_isr_reduce_rendimiento():
     rend_neto_ciclo = rend_bruto_ciclo - isr_ciclo
     assert rend_neto_ciclo < rend_bruto_ciclo
     assert isr_ciclo > 0
+
+
+@pytest.mark.parametrize("anios", [1, 2, 5, 30])
+def test_mismo_plan_pone_lo_mismo_en_todos(anios):
+    """Para comparar instrumentos, todos deben recibir las mismas aportaciones."""
+    puesto = {simular_renta_fija(ParametrosRF(clave=c, capital_inicial=50_000, aportacion_mensual=3_000,
+                                              horizonte_anios=anios), i).capital_total_invertido
+              for c, i in CATALOGO_RF.items()}
+    assert puesto == {50_000 + 3_000 * 12 * anios}
+
+
+def test_cetes_364_un_anio_sin_aportes():
+    """Un ciclo de 364 días más el primer día del siguiente."""
+    r = simular_renta_fija(ParametrosRF(clave="CETES_364", capital_inicial=100_000,
+                                        aportacion_mensual=0, horizonte_anios=1), CATALOGO_RF["CETES_364"])
+    neta = CATALOGO_RF["CETES_364"].tasa_bruta - ISR_RETENCION_ANUAL
+    assert r.valor_final == pytest.approx(100_000 * (1 + neta * 364 / 365) * (1 + neta / 365))

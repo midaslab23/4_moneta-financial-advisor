@@ -1,6 +1,8 @@
 """Tests para el módulo de simulación de FIBRAs."""
 
+import pandas as pd
 import pytest
+from src.M2_fibras.api_client import _dividendos_12_meses
 from src.M2_fibras.datos import CATALOGO_FIBRAS, DatosFIBRA, FrecuenciaPago
 from src.M2_fibras.logica import SimulacionFIBRA, proyectar_inversion
 
@@ -125,3 +127,13 @@ def test_catalogo_tiene_fibras():
         assert info.precio_referencia > 0
         assert info.dividendo_anual_referencia > 0
         assert info.yield_referencia > 0
+
+
+def test_dividendos_suma_solo_el_ultimo_anio():
+    fechas = pd.to_datetime(["2025-08-08", "2026-02-06", "2026-05-08", "2026-08-07", "2026-11-06"])
+    pagos = pd.Series([0.57, 0.67, 0.62, 0.64, 0.68], index=fechas)
+    assert _dividendos_12_meses(pagos, pd.Timestamp("2026-12-22")) == pytest.approx(2.61)
+
+
+def test_dividendos_sin_historial():
+    assert _dividendos_12_meses(pd.Series(dtype=float)) is None
