@@ -2,6 +2,8 @@
 
 from datetime import datetime
 
+import pandas as pd
+
 from .datos import CATALOGO_FIBRAS, DatosFIBRA
 
 try:
@@ -9,6 +11,14 @@ try:
     _YF_DISPONIBLE = True
 except ImportError:
     _YF_DISPONIBLE = False
+
+
+def _dividendos_12_meses(pagos: pd.Series, hoy: pd.Timestamp | None = None) -> float | None:
+    """Suma lo pagado por título en el último año. None si Yahoo no trae historial."""
+    if pagos.empty:
+        return None
+    hoy = hoy or pd.Timestamp.now(tz=pagos.index.tz)
+    return float(pagos[pagos.index > hoy - pd.DateOffset(years=1)].sum())
 
 
 def obtener_datos_fibra(ticker: str) -> DatosFIBRA:
@@ -28,26 +38,21 @@ def obtener_datos_fibra(ticker: str) -> DatosFIBRA:
             info = t.info
 
             precio = info.get("regularMarketPrice") or info.get("previousClose")
-            div_rate = info.get("trailingAnnualDividendRate")
-            div_yield = info.get("dividendYield")
 
             if precio and precio > 0:
-                # Si no hay dividendo en info, calcular desde historial
-                if not div_rate:
-                    divs = t.dividends
-                    if len(divs) >= 4:
-                        div_rate = divs.tail(4).sum()
-                    else:
-                        div_rate = info_base.dividendo_anual_referencia
-
-                if not div_yield and div_rate:
-                    div_yield = div_rate / precio
+                # Yahoo a veces da en trailingAnnualDividendRate un solo pago en vez del año, y
+                # dividendYield unas veces en porcentaje y otras en proporción. Se suman los
+                # pagos de los últimos 12 meses y el rendimiento sale de dividirlos entre el precio.
+                div_rate = _dividendos_12_meses(t.dividends)
+                if div_rate is None:
+                    div_rate = info_base.dividendo_anual_referencia
+                div_yield = div_rate / precio
 
                 return DatosFIBRA(
                     ticker=ticker,
                     precio_actual=float(precio),
-                    dividendo_anual=float(div_rate or 0),
-                    yield_actual=float(div_yield or 0),
+                    dividendo_anual=float(div_rate),
+                    yield_actual=float(div_yield),
                     ultima_actualizacion=datetime.now().isoformat(timespec="seconds"),
                     fuente="yfinance",
                     es_fallback=False,

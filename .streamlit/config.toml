@@ -1,9 +1,12 @@
 [theme]
-primaryColor = "#A37A2B"            # Oro Antiguo — acentos, botones, sliders
-backgroundColor = "#FAF8F1"         # Marfil — fondo principal
-secondaryBackgroundColor = "#F2EAD3" # Pergamino — sidebar, cards
-textColor = "#1A1F2E"               # Tinta — texto principal
-font = "sans serif"                 # Inter se carga via CSS custom
-
-[server]
-headless = true
+base = "dark"
+primaryColor = "#FFE14A"
+backgroundColor = "#10131C"
+secondaryBackgroundColor = "#181C29"
+textColor = "#F6F3EC"
+linkColor = "#FFF09A"
+borderColor = "#30374B"
+font = "Lexend:https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&display=swap, sans-serif"
+baseRadius = "12px"
+buttonRadius = "full"
+showWidgetBorder = true
